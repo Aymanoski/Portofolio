@@ -33,7 +33,7 @@ const highlights = [
   {
     icon: BookOpen,
     title: "Academic Excellence",
-    desc: "Computer Science & Engineering at GUC with a 3.6+ GPA and IBM Full Stack certification — rigorous foundations, applied in production.",
+    desc: "Computer Science & Engineering at GUC with a 3.6 GPA, an A+ deep learning bachelor thesis, and IBM Full Stack certification — rigorous foundations, applied in production.",
     color: "text-accent-orange",
     bg: "bg-accent-orange/10",
     border: "border-accent-orange/20",

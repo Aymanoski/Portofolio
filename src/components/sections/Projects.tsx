@@ -2,7 +2,7 @@
 
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { ExternalLink, Github, Zap, Users, Database, Globe } from "lucide-react";
+import { ExternalLink, Github, Zap, Users, Database, Globe, Brain } from "lucide-react";
 
 const projects = [
   {
@@ -29,6 +29,29 @@ const projects = [
     live: null,
   },
   {
+    featured: true,
+    label: "Bachelor Thesis · Deep Learning · Grade A+",
+    title: "TF-GT-SegMoE — Urban Air Quality Forecasting",
+    description:
+      "A Temporal-First Graph Transformer with a Segmented Mixture-of-Experts head that forecasts PM2.5 up to 6 hours ahead across 12 Beijing monitoring stations using only past sensor readings. Supervised by Dr. Tamer Mostafa.",
+    problem:
+      "Pollution moves across a city with the wind, so forecasting each monitoring station in isolation misses how neighboring stations influence one another.",
+    solution:
+      "Built a dynamic wind-aware graph whose adjacency matrix is recomputed every window from live wind speed and direction. Each station's 24-hour history is encoded with a Transformer before Graph Attention Network spatial mixing, followed by a learnable persistence residual gate and a soft-routed two-expert head trained with a hybrid MSE + Extreme Value Theory loss.",
+    impact: [
+      { icon: Zap, text: "14% improvement over a GCN-LSTM baseline" },
+      { icon: Database, text: "Test MAE of 19.378 µg/m³" },
+      { icon: Globe, text: "12 stations, 6-hour forecast horizon" },
+      { icon: Brain, text: "Wind-aware dynamic graph + Mixture-of-Experts" },
+    ],
+    stack: ["Python", "Deep Learning", "Graph Neural Networks", "Transformers", "Time-Series Forecasting"],
+    color: "from-accent-purple/20 to-accent-teal/10",
+    accentColor: "text-accent-purple",
+    borderColor: "border-accent-purple/30",
+    github: null,
+    live: null,
+  },
+  {
     featured: false,
     label: "Full-Stack · Team Project",
     title: "EventSync — GUC Campus Events Platform",
@@ -47,7 +70,7 @@ const projects = [
     color: "from-accent-teal/15 to-accent-purple/10",
     accentColor: "text-accent-teal",
     borderColor: "border-accent-teal/30",
-    github: null,
+    github: "https://github.com/Advanced-Computer-Lab-2025/EventSync",
     live: null,
   },
   {
@@ -65,11 +88,11 @@ const projects = [
       { icon: Database, text: "500+ vehicle listings managed" },
       { icon: Globe, text: "3 microservices on Kubernetes" },
     ],
-    stack: ["React", "Django", "Node.js", "MongoDB", "Docker", "Kubernetes", "IBM Code Engine"],
+    stack: ["React", "Django", "Node.js", "MongoDB", "Docker", "Kubernetes", "IBM Code Engine", "CI/CD"],
     color: "from-accent-purple/15 to-brand-600/10",
     accentColor: "text-accent-purple",
     borderColor: "border-accent-purple/30",
-    github: "https://github.com/Aymanoski/car-dealership-platform",
+    github: "https://github.com/Aymanoski/xrwvm-fullstack_developer_capstone",
     live: null,
   },
   {

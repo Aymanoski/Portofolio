@@ -116,9 +116,10 @@ export default function Hero() {
 
             <div className="flex items-center gap-8">
               {[
-                { value: "3.6+", label: "GPA / 4.0" },
+                { value: "3.6", label: "GPA / 4.0" },
                 { value: "MVP", label: "Live" },
-                { value: "15+", label: "API endpoints shipped" },
+                { value: "60+", label: "API endpoints shipped" },
+                { value: "A+", label: "Bachelor thesis" },
               ].map((stat) => (
                 <div key={stat.label}>
                   <div className="font-display font-bold text-xl text-brand-400">

@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     "Software Engineer",
     "Cairo",
     "GUC",
+    "Machine Learning",
+    "Graph Neural Networks",
   ],
   authors: [{ name: "Mohamed Ayman" }],
   openGraph: {

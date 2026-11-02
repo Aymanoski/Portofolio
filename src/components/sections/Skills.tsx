@@ -15,6 +15,7 @@ const skillGroups = [
       { name: "TypeScript", level: 85 },
       { name: "HTML / CSS", level: 90 },
       { name: "MUI", level: 82 },
+      { name: "shadcn/ui", level: 80 },
     ],
   },
   {
@@ -65,12 +66,25 @@ const skillGroups = [
     ],
   },
   {
+    label: "Machine Learning",
+    color: "text-pink-400",
+    bg: "bg-pink-500/10",
+    border: "border-pink-500/20",
+    skills: [
+      { name: "Deep Learning", level: 82 },
+      { name: "Graph Neural Networks", level: 80 },
+      { name: "Transformers", level: 80 },
+      { name: "Time-Series Forecasting", level: 82 },
+    ],
+  },
+  {
     label: "Languages",
     color: "text-yellow-400",
     bg: "bg-yellow-500/10",
     border: "border-yellow-500/20",
     skills: [
       { name: "JavaScript", level: 95 },
+      { name: "TypeScript", level: 85 },
       { name: "Python", level: 85 },
       { name: "C# / .NET", level: 88 },
       { name: "Java / C++", level: 78 },
