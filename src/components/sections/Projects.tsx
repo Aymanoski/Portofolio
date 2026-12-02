@@ -1,323 +1,414 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
-import { ExternalLink, Github, Zap, Users, Database, Globe, Brain } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
+import { ArrowUpRight, Github, X, ArrowRight } from "lucide-react";
+import Decipher from "@/components/Decipher";
+import Diagram from "@/components/Diagram";
+import Proof from "@/components/proof/Proof";
+import { lenis } from "@/components/SmoothScroll";
+import { projects, registers, type Project } from "@/content/site";
+import { shapeIds, type ShapeId } from "@/lib/shapes";
 
-const projects = [
-  {
-    featured: true,
-    label: "Founding Engineer · Startup",
-    title: "Kalybr — Fitness Coaching Platform",
-    description:
-      "Built and shipped an entire cross-platform fitness coaching product as a founding engineer. Designed the architecture, owned the backend APIs, the PostgreSQL schema, and delivered both the web and mobile clients — in a single 3-month sprint.",
-    problem:
-      "Coaches and clients needed a unified platform to manage sessions, workout plans, and real-time communication across web and mobile simultaneously.",
-    solution:
-      "Architected a .NET REST API with PostgreSQL, integrated SignalR for live session sync, and built parallel clients in Next.js and React Native/Expo — all from scratch.",
-    impact: [
-      { icon: Zap, text: "MVP live" },
-      { icon: Database, text: "6+ core entities, normalized schema" },
-      { icon: Globe, text: "60+ RESTful endpoints" },
-      { icon: Users, text: "4+ feature iterations from beta feedback" },
-    ],
-    stack: ["Next.js", ".NET", "PostgreSQL", "SignalR", "React Native", "Expo"],
-    color: "from-brand-600/20 to-accent-teal/10",
-    accentColor: "text-brand-400",
-    borderColor: "border-brand-500/30",
-    github: null,
-    live: null,
-  },
-  {
-    featured: true,
-    label: "Bachelor Thesis · Deep Learning · Grade A+",
-    title: "TF-GT-SegMoE — Urban Air Quality Forecasting",
-    description:
-      "A Temporal-First Graph Transformer with a Segmented Mixture-of-Experts head that forecasts PM2.5 up to 6 hours ahead across 12 Beijing monitoring stations using only past sensor readings. Supervised by Dr. Tamer Mostafa.",
-    problem:
-      "Pollution moves across a city with the wind, so forecasting each monitoring station in isolation misses how neighboring stations influence one another.",
-    solution:
-      "Built a dynamic wind-aware graph whose adjacency matrix is recomputed every window from live wind speed and direction. Each station's 24-hour history is encoded with a Transformer before Graph Attention Network spatial mixing, followed by a learnable persistence residual gate and a soft-routed two-expert head trained with a hybrid MSE + Extreme Value Theory loss.",
-    impact: [
-      { icon: Zap, text: "14% improvement over a GCN-LSTM baseline" },
-      { icon: Database, text: "Test MAE of 19.378 µg/m³" },
-      { icon: Globe, text: "12 stations, 6-hour forecast horizon" },
-      { icon: Brain, text: "Wind-aware dynamic graph + Mixture-of-Experts" },
-    ],
-    stack: ["Python", "Deep Learning", "Graph Neural Networks", "Transformers", "Time-Series Forecasting"],
-    color: "from-accent-purple/20 to-accent-teal/10",
-    accentColor: "text-accent-purple",
-    borderColor: "border-accent-purple/30",
-    github: null,
-    live: null,
-  },
-  {
-    featured: false,
-    label: "Full-Stack · Team Project",
-    title: "EventSync — GUC Campus Events Platform",
-    description:
-      "A full-stack, role-aware campus events hub for the GUC community, built across structured sprints within a 10-person team. It supports workshops, trips, bazaars, and conferences with approval workflows, payments, media uploads, notifications, and loyalty points.",
-    problem:
-      "Students, staff, vendors, event offices, and admins needed one platform to coordinate campus events without fragmented approvals, registration, and payment flows.",
-    solution:
-      "Built a Next.js 14 + Node.js/Express + MongoDB platform with JWT authentication, dynamic role-based routing, Stripe payments, Cloudinary uploads, and real-time notifications.",
-    impact: [
-      { icon: Users, text: "6 user roles with role-aware routing" },
-      { icon: Zap, text: "Approval workflows across 4 event types" },
-      { icon: Globe, text: "Stripe, Cloudinary, notifications, loyalty points" },
-    ],
-    stack: ["Next.js 14", "React", "TypeScript", "Node.js", "Express.js", "MongoDB", "MUI", "JWT", "Stripe"],
-    color: "from-accent-teal/15 to-accent-purple/10",
-    accentColor: "text-accent-teal",
-    borderColor: "border-accent-teal/30",
-    github: "https://github.com/Advanced-Computer-Lab-2025/EventSync",
-    live: null,
-  },
-  {
-    featured: false,
-    label: "Full-Stack · Cloud-Native",
-    title: "Car Dealership Platform",
-    description:
-      "A production-grade car dealership web platform with 3-role JWT authentication, an admin inventory system managing 500+ vehicle listings, and a MongoDB-backed transaction layer — all containerized and deployed via CI/CD.",
-    problem:
-      "Car dealerships lack affordable, multi-role digital platforms that handle both inventory and transactions at scale.",
-    solution:
-      "Built with React + Django + Node.js as independent microservices, containerized with Docker, orchestrated via Kubernetes, and deployed to IBM Code Engine with a full CI/CD pipeline.",
-    impact: [
-      { icon: Zap, text: "~80% faster deployments via CI/CD" },
-      { icon: Database, text: "500+ vehicle listings managed" },
-      { icon: Globe, text: "3 microservices on Kubernetes" },
-    ],
-    stack: ["React", "Django", "Node.js", "MongoDB", "Docker", "Kubernetes", "IBM Code Engine", "CI/CD"],
-    color: "from-accent-purple/15 to-brand-600/10",
-    accentColor: "text-accent-purple",
-    borderColor: "border-accent-purple/30",
-    github: "https://github.com/Aymanoski/xrwvm-fullstack_developer_capstone",
-    live: null,
-  },
-  {
-    featured: false,
-    label: "Enterprise · Backend",
-    title: "Telecom CRM System",
-    description:
-      "A full-stack telecom CRM supporting subscriber lifecycle management across 1,000+ records — service plan assignments, automated billing alerts, and role-based access control with 3 permission levels.",
-    problem:
-      "Telecom operators needed a centralized, auditable system to manage subscribers, plans, and financial transactions.",
-    solution:
-      "Built on ASP.NET 8 + MySQL with a clean layered architecture, RBAC for 3 user roles, and a full-featured admin dashboard with CRUD over subscribers, plans, and transactions.",
-    impact: [
-      { icon: Users, text: "1,000+ subscriber records" },
-      { icon: Database, text: "Full CRUD + automated billing alerts" },
-      { icon: Zap, text: "3-tier role-based access control" },
-    ],
-    stack: ["ASP.NET 8", "C#", "MySQL", "HTML", "CSS"],
-    color: "from-accent-orange/15 to-accent-teal/10",
-    accentColor: "text-accent-orange",
-    borderColor: "border-accent-orange/30",
-    github: "https://github.com/Aymanoski/Telecom_Database",
-    live: null,
-  },
-  {
-    featured: false,
-    label: "Game Dev · OOP",
-    title: "Attack on Titan — Tower Defense",
-    description:
-      "A JavaFX tower defense game with multi-lane enemy AI, escalating wave logic, and an autonomous gameplay mode. Engineered with GoF design patterns for a modular, extensible architecture.",
-    problem:
-      "Demonstrate advanced OOP design through a non-trivial system with dynamic state, AI behavior, and extensible game mechanics.",
-    solution:
-      "Applied Factory, Strategy, and Observer patterns to decouple wave spawning, enemy behavior, and game events — making the codebase trivially extensible for new enemy types and towers.",
-    impact: [
-      { icon: Zap, text: "Factory + Strategy + Observer patterns" },
-      { icon: Globe, text: "Autonomous gameplay mode" },
-      { icon: Database, text: "Escalating wave AI logic" },
-    ],
-    stack: ["Java", "JavaFX", "OOP Design Patterns"],
-    color: "from-accent-teal/15 to-brand-600/10",
-    accentColor: "text-accent-teal",
-    borderColor: "border-accent-teal/30",
-    github: "https://github.com/Aymanoski/AOT_game",
-    live: null,
-  },
-];
+const ease = [0.16, 1, 0.3, 1] as const;
 
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+const PROOF_HINT: Record<NonNullable<Project["proof"]>, string> = {
+  erp: "includes a replay of all 20 benchmark runs",
+  thesis: "includes ten real days of forecasts to scrub through",
+  kalybr: "includes the live site, desktop and phone",
+  pacyr: "includes an animated walkthrough of the game loop",
+  eventsync: "includes a walkthrough of real screens by role",
+  aot: "includes the original game engine, playable in 3D",
+};
 
-  if (project.featured) {
-    return (
-      <motion.div
-        ref={ref}
-        initial={{ opacity: 0, y: 40 }}
-        animate={inView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.7, delay: 0.1 }}
-        className={`col-span-full p-8 lg:p-10 rounded-3xl bg-gradient-to-br ${project.color} border ${project.borderColor} relative overflow-hidden group`}
-      >
-        {/* Background accent */}
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-brand-500/5 rounded-full blur-3xl group-hover:bg-brand-500/10 transition-all duration-700" />
+/** A looping clip of the preview that lives inside the case file; a still frame for reduced motion. */
+function Thumb({ kind, className = "" }: { kind: NonNullable<Project["proof"]>; className?: string }) {
+  return (
+    <picture className={`block aspect-[16/10] overflow-hidden border-[1.5px] border-ink bg-ink ${className}`}>
+      <source srcSet={`/proof/thumbs/${kind}-still.webp`} media="(prefers-reduced-motion: reduce)" />
+      <img src={`/proof/thumbs/${kind}.webp`} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+    </picture>
+  );
+}
 
-        <div className="relative z-10 grid lg:grid-cols-5 gap-8">
-          <div className="lg:col-span-3">
-            <div className="flex items-center gap-3 mb-4">
-              <span className={`section-tag ${project.accentColor}`}>
-                {project.label}
-              </span>
-              <span className="px-2 py-0.5 text-xs font-mono bg-brand-500/20 text-brand-300 rounded-full border border-brand-500/30">
-                Featured
-              </span>
-            </div>
-            <h3 className="font-display text-3xl font-bold text-white mb-4">
-              {project.title}
-            </h3>
-            <p className="text-slate-400 leading-relaxed mb-6">
-              {project.description}
-            </p>
-
-            <div className="grid sm:grid-cols-2 gap-4 mb-6">
-              <div className="p-4 rounded-xl bg-surface/50 border border-surface-border">
-                <p className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-2">Problem</p>
-                <p className="text-sm text-slate-400">{project.problem}</p>
-              </div>
-              <div className="p-4 rounded-xl bg-surface/50 border border-surface-border">
-                <p className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-2">Solution</p>
-                <p className="text-sm text-slate-400">{project.solution}</p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {project.stack.map((s) => (
-                <span key={s} className="tag">{s}</span>
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-2 flex flex-col gap-3">
-            <p className="text-xs font-mono text-slate-500 uppercase tracking-wider mb-1">Impact</p>
-            {project.impact.map((item, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 p-4 rounded-xl bg-surface/60 border border-surface-border hover:border-brand-500/30 transition-colors"
-              >
-                <div className="w-8 h-8 rounded-lg bg-brand-500/15 flex items-center justify-center shrink-0">
-                  <item.icon className={project.accentColor} size={15} />
-                </div>
-                <span className="text-sm text-slate-300">{item.text}</span>
-              </div>
-            ))}
-          </div>
+function Figures({ results, big }: { results: Project["results"]; big?: boolean }) {
+  return (
+    <dl className="grid grid-cols-3 gap-px bg-[var(--rule)]">
+      {results.map((r) => (
+        <div key={r.label} className="flex min-w-0 flex-col bg-[var(--ground-lift)] p-3 sm:p-4">
+          <dt className="sr-only">{r.label}</dt>
+          <dd className={`font-extrabold leading-none wide tabular ${big ? "text-[1.8rem] sm:text-[2.6rem]" : "text-[1.35rem] sm:text-[1.9rem]"}`}>{r.value}</dd>
+          <dd className="mt-2 text-[0.85rem] leading-snug text-ink-soft">{r.label}</dd>
         </div>
-      </motion.div>
-    );
-  }
+      ))}
+    </dl>
+  );
+}
+
+function Bay({ p, side, onOpen }: { p: Project; side: "left" | "right"; onOpen: (p: Project, el: HTMLElement) => void }) {
+  const shape: ShapeId = (shapeIds as string[]).includes(p.slug) ? (p.slug as ShapeId) : "lattice";
+  // the cloud takes `side`; the text takes the other half
+  const textLeft = side === "right";
+  return (
+    <section
+      data-shape={shape}
+      data-slot={side}
+      data-label={`scanning  ${p.slug}`}
+      aria-labelledby={`bay-${p.slug}`}
+      className="relative flex min-h-[100svh] items-end pb-[8vh] pt-[50vh] md:items-center md:py-[12vh]"
+    >
+      <div className="mx-auto grid w-full max-w-bay px-6 sm:px-10 md:grid-cols-12">
+        <motion.article
+                    initial={{ y: 40 }}
+          whileInView={{ y: 0 }}
+          viewport={{ once: true, margin: "-10%" }}
+          transition={{ duration: 1, ease }}
+          className={`bay sheet p-6 sm:p-9 md:col-span-6 lg:col-span-5 ${textLeft ? "" : "md:col-start-7 lg:col-start-8"}`}
+        >
+          <h3 id={`bay-${p.slug}`} className="text-[clamp(1.8rem,3.6vw,3.3rem)] font-extrabold leading-[0.95] wide">
+            <Decipher text={p.title} />
+          </h3>
+          <p className="readout mt-4 text-ink-soft">
+            {p.role.toLowerCase()} <span className="text-laser-deep">/</span> {p.period}
+          </p>
+          <p className="mt-5 max-w-[48ch]">{p.summary}</p>
+          <div className="mt-7">
+            <Figures results={p.results} />
+          </div>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <button type="button" onClick={(e) => onOpen(p, e.currentTarget)} className="btn btn-laser">
+              Open the case file <ArrowRight size={16} aria-hidden="true" />
+            </button>
+            {p.proof && (
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={(e) => onOpen(p, e.currentTarget)}
+                className="group relative w-[9.5rem] shrink-0 sm:w-[11rem]"
+              >
+                <Thumb kind={p.proof} className="transition-[border-color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-laser" />
+                <span className="readout absolute bottom-1.5 left-1.5 flex items-center gap-1.5 bg-black/60 px-1.5 py-0.5 text-[0.62rem] text-white">
+                  <span className="h-1.5 w-1.5 animate-pulse bg-laser" /> preview
+                </span>
+              </button>
+            )}
+          </div>
+          {p.proof && <p className="readout mt-3 text-ink-soft">{PROOF_HINT[p.proof]}</p>}
+        </motion.article>
+      </div>
+    </section>
+  );
+}
+
+function Catalogue({ items, onOpen }: { items: Project[]; onOpen: (p: Project, el: HTMLElement) => void }) {
+  return (
+    <div data-shape="lattice" data-slot="left" data-label="scanning  archive" data-fade="0.3" className="relative py-[10vh]">
+      <div className="mx-auto grid max-w-bay px-6 sm:px-10 md:grid-cols-12">
+        <div className="md:col-span-8 md:col-start-5">
+          <h3 className="readout mb-3 text-ink-soft">more in this register</h3>
+          <ul className="sheet border-t-[1.5px] border-ink">
+            {items.map((p, i) => (
+              <motion.li
+                key={p.slug}
+                                initial={{ x: 24 }}
+                whileInView={{ x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: i * 0.06, ease }}
+                className="group relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 border-b border-[var(--rule)] px-4 py-5 transition-colors duration-300 hover:bg-[rgba(255,79,31,0.08)] sm:grid-cols-[1.4fr_1fr_auto_auto]"
+              >
+                <button
+                  type="button"
+                  onClick={(e) => onOpen(p, e.currentTarget)}
+                  className="text-left text-xl font-bold wide after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
+                >
+                  {p.title}
+                </button>
+                <span className="col-span-2 text-[0.92rem] text-ink-soft sm:col-span-1">
+                  {p.role}
+                </span>
+                <span className="readout hidden text-ink-soft sm:block">{p.period}</span>
+                <span className="flex items-center justify-end gap-3">
+                  {p.proof && <Thumb kind={p.proof} className="w-[5.5rem] transition-colors duration-300 group-hover:border-laser sm:w-[7rem]" />}
+                  <span className="hidden text-right sm:block">
+                    <span className="block font-extrabold leading-none wide tabular">{p.results[0]?.value}</span>
+                  </span>
+                  {p.links?.github && (
+                    <a
+                      href={p.links.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="relative z-10 flex h-9 w-9 items-center justify-center text-ink-soft transition-colors hover:bg-ink hover:text-ground"
+                    >
+                      <Github size={17} aria-hidden="true" />
+                      <span className="sr-only">{p.title} on GitHub</span>
+                    </a>
+                  )}
+                </span>
+              </motion.li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CaseFile({ p, onClose, onNext }: { p: Project; onClose: () => void; onNext: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus({ preventScroll: true });
+    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && boxRef.current) {
+        const f = boxRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+      lenis?.start();
+    };
+  }, [onClose]);
+
+  // Unmount the live proof the moment closing starts; its own nested animations can stall the exit.
+  const present = useIsPresent();
+  const register = registers.find((r) => r.id === p.register)!;
+  const index = projects.findIndex((x) => x.slug === p.slug);
 
   return (
     <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      className={`p-7 rounded-2xl bg-surface-card border ${project.borderColor} group hover:-translate-y-1 transition-all duration-300 flex flex-col`}
+      className="fixed inset-0 z-[60] overflow-y-auto overscroll-contain"
+      data-lenis-prevent
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35 }}
+      onClick={onClose}
     >
-      <div className="flex items-start justify-between mb-4">
-        <span className={`section-tag ${project.accentColor}`}>{project.label}</span>
-        <div className="flex items-center gap-2">
-          {project.github && (
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-white transition-colors"
+      <div aria-hidden="true" className="fixed inset-0 bg-[rgba(232,234,236,0.72)] backdrop-blur-md" />
+      <div className="relative flex min-h-full items-start justify-center px-3 py-6 sm:px-6 sm:py-14">
+        <motion.div
+          ref={boxRef}
+          initial={{ opacity: 0, y: 30, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 20 }}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={`case-${p.slug}-title`}
+          onClick={(e) => e.stopPropagation()}
+          transition={{ duration: 0.65, ease }}
+          className="bay relative w-full max-w-6xl bg-[var(--ground-lift)] p-6 shadow-[0_40px_80px_-40px_rgba(21,23,26,0.45)] sm:p-12"
+        >
+          <div className="flex items-start justify-between gap-6 border-b-[1.5px] border-ink pb-4">
+            <p className="readout text-ink-soft">
+              case file {String(index + 1).padStart(2, "0")} of {String(projects.length).padStart(2, "0")}{" "}
+              <span className="text-laser-deep">/</span> {register.title.toLowerCase()}
+            </p>
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={onClose}
+              className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center transition-colors hover:bg-ink hover:text-ground"
             >
-              <Github size={16} />
-            </a>
-          )}
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-1.5 rounded-lg text-slate-500 hover:text-white transition-colors"
-            >
-              <ExternalLink size={16} />
-            </a>
-          )}
-        </div>
-      </div>
-
-      <h3 className="font-display text-xl font-bold text-white mb-3">
-        {project.title}
-      </h3>
-      <p className="text-sm text-slate-500 leading-relaxed mb-5 flex-1">
-        {project.description}
-      </p>
-
-      <div className="space-y-2 mb-5">
-        {project.impact.map((item, i) => (
-          <div key={i} className="flex items-center gap-2 text-sm text-slate-400">
-            <item.icon className={project.accentColor} size={13} />
-            <span>{item.text}</span>
+              <X size={20} aria-hidden="true" />
+              <span className="sr-only">Close</span>
+            </button>
           </div>
-        ))}
-      </div>
 
-      <div className="flex flex-wrap gap-1.5">
-        {project.stack.map((s) => (
-          <span key={s} className="tag">{s}</span>
-        ))}
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.6, ease }}>
+            <h2 id={`case-${p.slug}-title`} className="mt-8 max-w-[16ch] text-[clamp(1.9rem,6vw,5rem)] font-extrabold leading-[0.92] wide">
+              <Decipher text={p.title} start="mount" delay={120} stagger={26} />
+            </h2>
+            <p className="readout mt-4 text-ink-soft">
+              {p.role.toLowerCase()} <span className="text-laser-deep">/</span> {p.period}
+            </p>
+            <p className="mt-6 max-w-[60ch] text-[1.15rem] leading-relaxed">{p.summary}</p>
+
+            {p.proof && present && <Proof kind={p.proof} />}
+
+            {p.built && (
+              <section className="mt-12">
+                <h3 className="text-xl font-bold wide">What I built</h3>
+                <ul className="mt-4 grid gap-px bg-[var(--rule)] md:grid-cols-3">
+                  {p.built.map((b) => (
+                    <li key={b} className="bg-[var(--ground-lift)] p-5 text-[0.98rem] leading-snug">
+                      <span className="mb-2 block h-[3px] w-6 bg-laser" aria-hidden="true" />
+                      {b}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {p.diagram && (
+              <figure className="mt-10 border-y border-[var(--rule)] py-8">
+                <Diagram diagram={p.diagram} id={`c-${p.slug}`} />
+                <figcaption className="readout mt-5 text-ink-soft">signal path, left to right</figcaption>
+              </figure>
+            )}
+
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
+              <section>
+                <h3 className="text-xl font-bold wide">The problem</h3>
+                <p className="mt-3 max-w-[54ch] text-ink-soft">{p.problem}</p>
+              </section>
+              <section>
+                <h3 className="text-xl font-bold wide">How it works</h3>
+                <p className="mt-3 max-w-[54ch] text-ink-soft">{p.approach}</p>
+              </section>
+            </div>
+
+            {p.decisions && (
+              <section className="mt-12">
+                <h3 className="text-xl font-bold wide">Decisions worth defending</h3>
+                <div className="mt-4 grid gap-px bg-[var(--rule)] md:grid-cols-3">
+                  {p.decisions.map((d) => (
+                    <article key={d.title} className="bg-[var(--ground-lift)] p-5">
+                      <h4 className="font-bold leading-snug">{d.title}</h4>
+                      <p className="mt-2 text-[0.95rem] text-ink-soft">{d.body}</p>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            <section className="mt-10">
+              <h3 className="sr-only">Results</h3>
+              <Figures results={p.results} big />
+            </section>
+
+            {p.next && (
+              <p className="mt-8 max-w-[70ch] border-l-[3px] border-laser pl-4">
+                <span className="readout block text-ink-soft">next</span>
+                {p.next}
+              </p>
+            )}
+
+            <div className="mt-10 flex flex-wrap items-end justify-between gap-6 border-t border-[var(--rule)] pt-6">
+              <div>
+                <h3 className="readout text-ink-soft">built with</h3>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {p.stack.map((s) => (
+                    <li key={s} className="border border-[var(--rule-strong)] px-2.5 py-1 text-sm">
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {p.links?.github && (
+                  <a href={p.links.github} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                    <Github size={17} aria-hidden="true" /> View the code
+                  </a>
+                )}
+                {p.links?.live && (
+                  <a href={p.links.live} target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                    Open it live <ArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                )}
+                <button type="button" onClick={onNext} className="btn btn-laser">
+                  Next case <ArrowRight size={17} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
       </div>
     </motion.div>
   );
 }
 
+function RegisterHead({ r, count, shape }: { r: (typeof registers)[number]; count: number; shape: string }) {
+  return (
+    <header
+      data-shape={shape}
+      data-slot="right"
+      data-label={`scanning  ${r.id}`}
+      data-fade="0.3"
+      className="relative mx-auto max-w-bay px-6 pt-[16vh] sm:px-10"
+    >
+      <div className="md:w-1/2">
+        <h2 id={`${r.id}-title`} className="text-[clamp(3.4rem,10vw,6rem)] font-extrabold leading-[0.85] wide">
+          {r.title}
+        </h2>
+        <div className="mt-6">
+          <p className="max-w-[36ch] text-[1.1rem] leading-snug">
+            <Decipher text={r.line} stagger={10} />
+          </p>
+          <p className="readout mt-3 text-ink-soft">
+            {String(count).padStart(2, "0")} {count === 1 ? "scan" : "scans"} on file
+          </p>
+        </div>
+      </div>
+      <div className="ruler mt-8 md:w-1/2" aria-hidden="true" />
+    </header>
+  );
+}
+
 export default function Projects() {
-  const headerRef = useRef(null);
-  const headerInView = useInView(headerRef, { once: true });
+  const [open, setOpen] = useState<Project | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  const onOpen = (p: Project, el: HTMLElement) => {
+    trigger.current = el;
+    setOpen(p);
+  };
+  const onClose = () => {
+    setOpen(null);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  };
+  const onNext = () => {
+    if (!open) return;
+    const i = projects.findIndex((x) => x.slug === open.slug);
+    setOpen(projects[(i + 1) % projects.length]);
+  };
 
   return (
-    <section id="projects" className="py-28 relative">
-      <div className="max-w-6xl mx-auto px-6">
-        <motion.div
-          ref={headerRef}
-          initial={{ opacity: 0, y: 20 }}
-          animate={headerInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="mb-16"
-        >
-          <p className="section-tag mb-4">// projects</p>
-          <h2 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
-            Things I&apos;ve built
-          </h2>
-          <p className="text-lg text-slate-400 max-w-2xl">
-            From founding-team startups to cloud-native microservices — here&apos;s
-            where impact meets execution.
-          </p>
-        </motion.div>
+    <div id="work">
+      {registers.map((r) => {
+        const list = projects.filter((p) => p.register === r.id);
+        const featured = list.filter((p) => p.featured);
+        const rest = list.filter((p) => !p.featured);
+        return (
+          <section key={r.id} id={r.id} aria-labelledby={`${r.id}-title`} className="relative">
+            <RegisterHead
+              r={r}
+              count={list.length}
+              shape={featured[0] && (shapeIds as string[]).includes(featured[0].slug) ? featured[0].slug : "lattice"}
+            />
+            {featured.map((p, i) => (
+              <Bay key={p.slug} p={p} side={i % 2 === 0 ? "right" : "left"} onOpen={onOpen} />
+            ))}
+            {rest.length > 0 && <Catalogue items={rest} onOpen={onOpen} />}
+          </section>
+        );
+      })}
 
-        <div className="grid lg:grid-cols-2 gap-5">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.title} project={project} index={i} />
-          ))}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="mt-8 text-center"
-        >
-          <a
-            href="https://github.com/Aymanoski"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-brand-400 transition-colors"
-          >
-            <Github size={15} />
-            More on GitHub
-            <ExternalLink size={13} />
-          </a>
-        </motion.div>
-      </div>
-    </section>
+      {mounted &&
+        createPortal(
+          <AnimatePresence>{open && <CaseFile key={open.slug} p={open} onClose={onClose} onNext={onNext} />}</AnimatePresence>,
+          document.body,
+        )}
+    </div>
   );
 }

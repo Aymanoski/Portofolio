@@ -1,46 +1,46 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
 import "./globals.css";
+import SmoothScroll from "@/components/SmoothScroll";
 
 export const metadata: Metadata = {
-  title: "Mohamed Ayman — Full-Stack & Mobile Engineer",
+  title: "Mohamed Ayman, AI and full-stack engineer",
   description:
-    "Founding engineer and full-stack developer specializing in React, Next.js, .NET, and React Native. Building real-time systems and scalable architectures.",
+    "AI and full-stack engineer in Cairo. Research-grade models, and the web, mobile and backend products that ship them.",
   keywords: [
     "Mohamed Ayman",
-    "Full Stack Developer",
-    "React",
+    "Mohamed Ayman Badr",
+    "AI engineer",
+    "Full-stack engineer",
+    "LLM agents",
+    "Graph neural networks",
     "Next.js",
-    "ASP.NET",
     "React Native",
-    "Software Engineer",
+    ".NET",
     "Cairo",
-    "GUC",
-    "Machine Learning",
-    "Graph Neural Networks",
   ],
-  authors: [{ name: "Mohamed Ayman" }],
+  authors: [{ name: "Mohamed Ayman Badr" }],
   openGraph: {
-    title: "Mohamed Ayman — Full-Stack & Mobile Engineer",
-    description:
-      "Founding engineer building real-time, cross-platform products from zero to production.",
+    title: "Mohamed Ayman, AI and full-stack engineer",
+    description: "Research-grade models and the products that ship them.",
     type: "website",
+    url: "https://mohamedbadrportfolio.vercel.app",
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export const viewport: Viewport = {
+  themeColor: "#e8eaec",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-      </head>
-      <body className="antialiased">{children}</body>
+    <html lang="en">
+      <body>
+        <SmoothScroll />
+        {children}
+      </body>
     </html>
   );
 }

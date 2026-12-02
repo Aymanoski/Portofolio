@@ -1,128 +1,244 @@
-@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg: #0a0f1e;
-  --card: #0f1629;
-  --elevated: #141c33;
-  --border: #1e2d4a;
-  --text: #e2e8f0;
-  --muted: #64748b;
-  --brand: #0ea5e9;
-  --teal: #2dd4bf;
+  --ground: #e8eaec;
+  --ground-deep: #dde0e3;
+  --ground-lift: #f2f3f5;
+  --ink: #15171a;
+  --ink-soft: #5a6068;
+  --laser: #ff4f1f;
+  --laser-deep: #c8330b;
+  --rule: rgba(21, 23, 26, 0.14);
+  --rule-strong: rgba(21, 23, 26, 0.32);
+
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 
 * {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
 html {
-  scroll-behavior: smooth;
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
   line-height: 1.6;
+  font-variation-settings: "wdth" 100;
+  background-color: var(--ground);
+  /* survey sheet: registration crosses every 80px, as on a site plan */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 35v10M35 40h10' stroke='%2315171a' stroke-opacity='.16' stroke-width='1'/%3E%3Ccircle cx='0' cy='0' r='.9' fill='%2315171a' fill-opacity='.18'/%3E%3C/svg%3E");
+  background-size: 80px 80px;
+  background-attachment: fixed;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: rgba(14, 165, 233, 0.3);
-  color: #fff;
+  background: var(--laser);
+  color: var(--ink);
 }
 
+:focus-visible {
+  outline: 2px solid var(--laser-deep);
+  outline-offset: 3px;
+}
+
+html {
+  scrollbar-color: var(--ink) var(--ground-deep);
+  scrollbar-width: thin;
+}
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: var(--ground-deep);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: var(--brand);
-  border-radius: 2px;
+  background: var(--ink);
 }
 
-/* Noise texture overlay */
-.noise::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
-  pointer-events: none;
-  z-index: 9999;
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
 }
 
-/* Grid background */
-.grid-bg {
-  background-image: linear-gradient(rgba(14, 165, 233, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(14, 165, 233, 0.04) 1px, transparent 1px);
-  background-size: 60px 60px;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-/* Glowing border */
-.glow-border {
-  border: 1px solid transparent;
-  background: linear-gradient(var(--card), var(--card)) padding-box,
-    linear-gradient(135deg, rgba(14, 165, 233, 0.5), rgba(45, 212, 191, 0.3)) border-box;
+/* Until the cloud forms the name (or if WebGL is missing), the DOM name shows. */
+.hero-name {
+  opacity: 1;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cloud-ready .hero-name {
+  opacity: 0;
 }
 
-/* Shimmer text */
-.shimmer-text {
-  background: linear-gradient(
-    90deg,
-    #0ea5e9 0%,
-    #2dd4bf 25%,
-    #e2e8f0 50%,
-    #2dd4bf 75%,
-    #0ea5e9 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 4s linear infinite;
+@layer components {
+  /* Expanded display voice */
+  .wide {
+    font-variation-settings: "wdth" 125;
+    font-stretch: 125%;
+    letter-spacing: -0.025em;
+  }
+
+  .readout {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* A scan bay: hairline frame with crop marks at the corners. */
+  .bay {
+    position: relative;
+    --tick: 14px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) top left / var(--tick) 1.5px,
+      linear-gradient(var(--ink), var(--ink)) top left / 1.5px var(--tick),
+      linear-gradient(var(--ink), var(--ink)) top right / var(--tick) 1.5px,
+      linear-gradient(var(--ink), var(--ink)) top right / 1.5px var(--tick),
+      linear-gradient(var(--ink), var(--ink)) bottom left / var(--tick) 1.5px,
+      linear-gradient(var(--ink), var(--ink)) bottom left / 1.5px var(--tick),
+      linear-gradient(var(--ink), var(--ink)) bottom right / var(--tick) 1.5px,
+      linear-gradient(var(--ink), var(--ink)) bottom right / 1.5px var(--tick);
+    background-repeat: no-repeat;
+  }
+
+  /* Text panel that sits over the cloud: frosted survey paper. */
+  .sheet {
+    background-color: rgba(232, 234, 236, 0.82);
+    backdrop-filter: blur(14px) saturate(1.1);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.7) inset,
+      0 18px 40px -24px rgba(21, 23, 26, 0.35);
+  }
+
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border-radius: 2px;
+    transition:
+      background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-laser {
+    background: var(--laser);
+    color: var(--ink);
+    box-shadow: 0 10px 24px -14px rgba(255, 79, 31, 0.9);
+  }
+  .btn-laser:hover {
+    background: #ff6a3e;
+    box-shadow: 0 14px 30px -12px rgba(255, 79, 31, 0.95);
+  }
+  .btn-line {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .btn-line:hover {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  /* A measured rule with ticks, like a scale bar. */
+  .ruler {
+    height: 10px;
+    background:
+      linear-gradient(var(--rule-strong), var(--rule-strong)) bottom / 100% 1px no-repeat,
+      repeating-linear-gradient(to right, var(--rule-strong) 0 1px, transparent 1px calc(100% / 48)) bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(to right, var(--ink) 0 1px, transparent 1px calc(100% / 12)) bottom / 100% 10px no-repeat;
+  }
 }
 
-@keyframes shimmer {
-  0% { background-position: 0% center; }
-  100% { background-position: 200% center; }
+/* Hero copy surfaces after the first scan pass. Pure CSS, so it still ends
+   visible without JavaScript. */
+@keyframes rise {
+  from {
+    transform: translateY(18px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.rise {
+  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Tag pill */
-.tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-weight: 500;
-  background: rgba(14, 165, 233, 0.1);
-  border: 1px solid rgba(14, 165, 233, 0.2);
-  color: #7dd3fc;
-  letter-spacing: 0.02em;
-  transition: all 0.2s;
+@keyframes fadeBanner {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  14% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
-.tag:hover {
-  background: rgba(14, 165, 233, 0.2);
-  border-color: rgba(14, 165, 233, 0.4);
-}
-
-/* Section heading accent */
-.section-tag {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--teal);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
